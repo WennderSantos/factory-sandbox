@@ -70,6 +70,16 @@ class AccountTest {
         assertThat(named(" \t ").displayName()).isEmpty();
     }
 
+    @Test
+    void anAccountWithLettersInItsNameHasAName() {
+        assertThat(usdAccount().hasName()).isTrue();
+    }
+
+    @Test
+    void anAccountWhoseNameIsOnlySpacesHasNoName() {
+        assertThat(new Account(UUID.randomUUID(), UUID.randomUUID(), "   ", "USD").hasName()).isFalse();
+    }
+
     private static Account withCurrency(String currency) {
         return new Account(UUID.randomUUID(), UUID.randomUUID(), "cash", currency);
     }
