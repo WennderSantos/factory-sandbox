@@ -29,6 +29,23 @@ class AccountTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
+    @Test
+    void isForeignWhenHomeCurrencyDiffers() {
+        assertThat(usdAccount().isForeign("EUR")).isTrue();
+    }
+
+    @Test
+    void isNotForeignWhenHomeCurrencyIsTheSameIgnoringCase() {
+        assertThat(usdAccount().isForeign("USD")).isFalse();
+        assertThat(usdAccount().isForeign("usd")).isFalse();
+    }
+
+    @Test
+    void isForeignRejectsNullHomeCurrency() {
+        assertThatThrownBy(() -> usdAccount().isForeign(null))
+                .isInstanceOf(NullPointerException.class);
+    }
+
     private static Account named(String name) {
         return new Account(UUID.randomUUID(), UUID.randomUUID(), name, "USD");
     }
@@ -61,5 +78,28 @@ class AccountTest {
     @Test
     void anAccountWhoseNameIsOnlySpacesHasNoName() {
         assertThat(new Account(UUID.randomUUID(), UUID.randomUUID(), "   ", "USD").hasName()).isFalse();
+    }
+
+    private static Account withCurrency(String currency) {
+        return new Account(UUID.randomUUID(), UUID.randomUUID(), "cash", currency);
+    }
+
+    @Test
+    void sameCurrencyAsIgnoresCaseInEitherDirection() {
+        assertThat(withCurrency("USD").sameCurrencyAs(withCurrency("USD"))).isTrue();
+        assertThat(withCurrency("USD").sameCurrencyAs(withCurrency("usd"))).isTrue();
+        assertThat(withCurrency("usd").sameCurrencyAs(withCurrency("USD"))).isTrue();
+    }
+
+    @Test
+    void sameCurrencyAsIsFalseForDifferentCurrencies() {
+        assertThat(withCurrency("USD").sameCurrencyAs(withCurrency("EUR"))).isFalse();
+    }
+
+    @Test
+    void sameCurrencyAsRejectsNullAccount() {
+        assertThatThrownBy(() -> usdAccount().sameCurrencyAs(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("currency");
     }
 }
